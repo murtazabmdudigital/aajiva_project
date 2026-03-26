@@ -1,6 +1,9 @@
 import 'package:aajiva_project/module/bottom_navBar/bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'dart:async';
+
+import 'package:get/get_core/src/get_main.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -12,10 +15,10 @@ class OtpScreen extends StatefulWidget {
 class _OtpScreenState extends State<OtpScreen> {
   final List<TextEditingController> _controllers =
   List.generate(4, (_) => TextEditingController());
+
   final List<FocusNode> _focusNodes =
   List.generate(4, (_) => FocusNode());
 
-  // ── Timer variables ──
   int _secondsRemaining = 20;
   bool _canResend = false;
   Timer? _timer;
@@ -23,7 +26,7 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void initState() {
     super.initState();
-    _startTimer(); // ✅ start timer when screen opens
+    _startTimer();
   }
 
   void _startTimer() {
@@ -31,6 +34,7 @@ class _OtpScreenState extends State<OtpScreen> {
       _secondsRemaining = 20;
       _canResend = false;
     });
+
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsRemaining == 0) {
         timer.cancel();
@@ -45,7 +49,7 @@ class _OtpScreenState extends State<OtpScreen> {
   void dispose() {
     for (var c in _controllers) c.dispose();
     for (var f in _focusNodes) f.dispose();
-    _timer?.cancel(); // ✅ cancel timer on dispose
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -80,30 +84,25 @@ class _OtpScreenState extends State<OtpScreen> {
           children: [
             const SizedBox(height: 20),
 
-            // ── Logo ──
             Center(
               child: Image.asset(
                 'assets/images/aajiva.png',
                 height: 120,
-                fit: BoxFit.contain,
               ),
             ),
 
             const SizedBox(height: 20),
 
-            // ── Title ──
             const Text(
               'Enter OTP To Sign Up',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
               ),
             ),
 
             const SizedBox(height: 10),
 
-            // ── Subtitle ──
             const Text(
               'OTP Successfully sent to your mobile number',
               style: TextStyle(fontSize: 13, color: Colors.grey),
@@ -111,7 +110,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
             const SizedBox(height: 30),
 
-            // ── OTP Fields ──
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(4, (index) {
@@ -127,7 +125,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       textAlign: TextAlign.center,
                       maxLength: 1,
                       onChanged: (value) => _onChanged(value, index),
-                      style:  TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -142,7 +140,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide:  BorderSide(
+                          borderSide: const BorderSide(
                             color: Colors.grey,
                             width: 1,
                           ),
@@ -156,7 +154,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
             const SizedBox(height: 30),
 
-            // ── Verify Button ──
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
@@ -164,8 +161,12 @@ class _OtpScreenState extends State<OtpScreen> {
                 height: 50,
                 child: ElevatedButton(
                   onPressed: () {
-                    String otp = _controllers.map((c) => c.text).join();
+                    String otp =
+                    _controllers.map((c) => c.text).join();
+
                     print("OTP entered: $otp");
+
+                   Get.offAllNamed("/bottomnav");
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white12,
@@ -174,16 +175,11 @@ class _OtpScreenState extends State<OtpScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: GestureDetector(
-                    onTap: (){
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=> CustomBottomNavPage()));
-                    },
-                    child: const Text(
-                      "Verify OTP",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  child: const Text(
+                    "Verify OTP",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -192,11 +188,10 @@ class _OtpScreenState extends State<OtpScreen> {
 
             const SizedBox(height: 20),
 
-            // ── Resend / Timer ──
             _canResend
                 ? GestureDetector(
               onTap: () {
-                _startTimer(); // ✅ restart timer on resend
+                _startTimer();
               },
               child: const Text(
                 "Resend OTP",
@@ -208,7 +203,6 @@ class _OtpScreenState extends State<OtpScreen> {
               ),
             )
                 : Text(
-              // ✅ shows "Resend in 00:20" countdown
               "Resend in 00:${_secondsRemaining.toString().padLeft(2, '0')}",
               style: const TextStyle(
                 color: Colors.black,
